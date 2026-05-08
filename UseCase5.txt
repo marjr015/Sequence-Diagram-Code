@@ -1,0 +1,63 @@
+@startuml
+title Use Case 5 - Edit or Delete Expense Entry
+
+actor User
+
+boundary ExpenseUI
+control ExpenseController
+entity Expense
+database ExpenseRepository
+
+User -> ExpenseUI : View expense list
+
+ExpenseUI -> ExpenseController : requestExpenses()
+
+ExpenseController -> ExpenseRepository : getExpenses()
+
+ExpenseRepository --> ExpenseController : expenseList
+
+ExpenseController -> ExpenseUI : displayExpenses()
+
+alt Edit Expense
+
+    User -> ExpenseUI : Select "Edit"
+
+    ExpenseUI -> ExpenseController : editExpense(expenseID)
+
+    ExpenseController -> ExpenseRepository : findExpense(expenseID)
+
+    ExpenseRepository --> ExpenseController : expense
+
+    User -> ExpenseUI : Submit updated details
+
+    ExpenseUI -> ExpenseController : updateExpense(updatedData)
+
+    ExpenseController -> Expense : modifyExpense()
+
+    ExpenseController -> ExpenseRepository : saveChanges()
+
+    ExpenseRepository --> ExpenseController : updated
+
+    ExpenseController -> ExpenseUI : showUpdateSuccess()
+
+else Delete Expense
+
+    User -> ExpenseUI : Select "Delete"
+
+    ExpenseUI -> ExpenseController : requestDelete(expenseID)
+
+    ExpenseController -> ExpenseUI : confirmDeletion()
+
+    User -> ExpenseUI : Confirm delete
+
+    ExpenseUI -> ExpenseController : confirmDelete()
+
+    ExpenseController -> ExpenseRepository : deleteExpense(expenseID)
+
+    ExpenseRepository --> ExpenseController : deleted
+
+    ExpenseController -> ExpenseUI : showDeleteSuccess()
+
+end
+
+@enduml

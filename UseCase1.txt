@@ -1,0 +1,49 @@
+@startuml
+title Use Case 1 - Add New Expense
+
+actor User
+
+boundary ExpenseUI
+control ExpenseController
+control Validator
+entity Expense
+database ExpenseRepository
+control BudgetManager
+
+User -> ExpenseUI : Select "Add Expense"
+
+ExpenseUI -> User : Prompt for details
+User -> ExpenseUI : Enter date, amount,\ncategory, description
+
+ExpenseUI -> ExpenseController : submitExpenseData()
+
+ExpenseController -> Validator : validateInput()
+
+alt Valid Input
+    Validator --> ExpenseController : valid
+
+    ExpenseController -> Expense : createExpense()
+
+    ExpenseController -> ExpenseRepository : saveExpense(expense)
+
+    ExpenseController -> BudgetManager : updateBudgets()
+
+    BudgetManager --> ExpenseController : updated
+
+    ExpenseController -> ExpenseUI : showSuccessMessage()
+
+else Invalid Input
+    Validator --> ExpenseController : invalid
+
+    ExpenseController -> ExpenseUI : showErrorMessage()
+
+else User Cancels
+    User -> ExpenseUI : cancelEntry()
+
+    ExpenseUI -> ExpenseController : cancelRequest()
+
+    ExpenseController -> ExpenseUI : discardInput()
+
+end
+
+@enduml

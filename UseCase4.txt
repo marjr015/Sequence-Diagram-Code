@@ -1,0 +1,25 @@
+@startuml
+title Use Case 4 - Generate Monthly Summary Report
+
+actor User
+
+boundary ReportUI
+control ReportController
+database ExpenseRepository
+entity MonthlyReport
+
+User -> ReportUI : Select "Generate Monthly Report"
+
+ReportUI -> ReportController : requestMonthlyReport()
+
+ReportController -> ExpenseRepository : getMonthlyExpenses()
+
+ExpenseRepository --> ReportController : expenseData
+
+ReportController -> MonthlyReport : calculateSummary(expenseData)
+
+MonthlyReport --> ReportController : reportSummary
+
+ReportController -> ReportUI : displayReport(reportSummary)
+
+@enduml

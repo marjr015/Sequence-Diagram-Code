@@ -1,0 +1,56 @@
+@startuml
+title Use Case 6 - Import Expenses from Scanned Documents
+
+actor User
+
+boundary ImportUI
+control ImportController
+control AIScannerService
+database ExpenseRepository
+control BudgetManager
+
+User -> ImportUI : Select "Import from Scan or File"
+
+ImportUI -> User : Prompt for document upload
+
+User -> ImportUI : Upload receipt/invoice
+
+ImportUI -> ImportController : processDocument(document)
+
+ImportController -> AIScannerService : extractExpenseData(document)
+
+alt AI Service Available
+
+    AIScannerService --> ImportController : extractedEntries
+
+    ImportController -> ImportUI : displayExtractedEntries()
+
+    User -> ImportUI : Confirm/Edit entries
+
+    ImportUI -> ImportController : confirmedEntries()
+
+    ImportController -> ExpenseRepository : saveExpenses(entries)
+
+    ExpenseRepository --> ImportController : saved
+
+    ImportController -> BudgetManager : updateBudgets()
+
+    BudgetManager --> ImportController : updated
+
+    ImportController -> ImportUI : showImportSuccess()
+
+else AI Service Unavailable
+
+    AIScannerService --> ImportController : serviceUnavailable
+
+    ImportController -> ImportUI : showServiceError()
+
+else Low Confidence Extraction
+
+    AIScannerService --> ImportController : lowConfidenceFields
+
+    ImportController -> ImportUI : requestVerification()
+
+end
+
+@enduml

@@ -1,0 +1,50 @@
+@startuml
+title Use Case 3 - Set and Monitor Budgets
+
+actor User
+
+boundary BudgetUI
+control BudgetController
+entity Budget
+database BudgetRepository
+database ExpenseRepository
+control NotificationService
+
+User -> BudgetUI : Open Budget Settings
+
+BudgetUI -> User : Prompt for limits
+
+User -> BudgetUI : Enter category budgets
+
+BudgetUI -> BudgetController : submitBudgetLimits()
+
+BudgetController -> Budget : createOrUpdateBudget()
+
+BudgetController -> BudgetRepository : saveBudget()
+
+BudgetRepository --> BudgetController : saved
+
+BudgetController -> BudgetUI : showConfirmation()
+
+== Budget Monitoring ==
+
+control ExpenseController
+
+ExpenseController -> BudgetController : checkBudgetUsage(category)
+
+BudgetController -> ExpenseRepository : calculateCategoryTotal()
+
+ExpenseRepository --> BudgetController : totalSpent
+
+alt Budget Near Limit
+    BudgetController -> NotificationService : sendWarning()
+
+    NotificationService --> BudgetController : notificationSent
+
+else Budget Exceeded
+    BudgetController -> NotificationService : sendOverspendingAlert()
+
+    NotificationService --> BudgetController : alertSent
+end
+
+@enduml

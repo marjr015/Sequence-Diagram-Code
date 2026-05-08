@@ -1,0 +1,57 @@
+@startuml
+title Use Case 7 - Auto-Categorize Expenses with AI
+
+actor User
+
+boundary ExpenseUI
+control ExpenseController
+control AICategorizationService
+entity Expense
+database ExpenseRepository
+
+User -> ExpenseUI : Add expense without category
+
+ExpenseUI -> ExpenseController : submitExpenseData()
+
+ExpenseController -> AICategorizationService : suggestCategory(vendor,\ndescription, amount)
+
+alt AI Available
+
+    AICategorizationService --> ExpenseController : suggestedCategory,\nconfidenceLevel
+
+    alt Confidence High
+        ExpenseController -> ExpenseUI : displaySuggestedCategory()
+
+        User -> ExpenseUI : Accept or override category
+
+        ExpenseUI -> ExpenseController : confirmedCategory()
+
+    else Confidence Low
+        ExpenseController -> ExpenseUI : requestManualCategory()
+
+        User -> ExpenseUI : Select category
+
+        ExpenseUI -> ExpenseController : manualCategory()
+    end
+
+else AI Failure
+
+    AICategorizationService --> ExpenseController : categorizationFailed
+
+    ExpenseController -> ExpenseUI : requestManualCategory()
+
+    User -> ExpenseUI : Select category
+
+    ExpenseUI -> ExpenseController : manualCategory()
+
+end
+
+ExpenseController -> Expense : createExpense()
+
+ExpenseController -> ExpenseRepository : saveExpense()
+
+ExpenseRepository --> ExpenseController : saved
+
+ExpenseController -> ExpenseUI : showSuccessMessage()
+
+@enduml

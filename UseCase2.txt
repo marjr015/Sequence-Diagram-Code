@@ -1,0 +1,32 @@
+@startuml
+title Use Case 2 - View and Filter Expenses
+
+actor User
+
+boundary ExpenseUI
+control ExpenseController
+database ExpenseRepository
+
+User -> ExpenseUI : Open "View Expenses"
+
+ExpenseUI -> ExpenseController : requestExpenses()
+
+ExpenseController -> ExpenseRepository : getRecentExpenses()
+
+ExpenseRepository --> ExpenseController : expenseList
+
+ExpenseController -> ExpenseUI : displayExpenses(expenseList)
+
+opt Apply Filter
+    User -> ExpenseUI : Select filter criteria
+
+    ExpenseUI -> ExpenseController : filterExpenses(criteria)
+
+    ExpenseController -> ExpenseRepository : searchExpenses(criteria)
+
+    ExpenseRepository --> ExpenseController : filteredList
+
+    ExpenseController -> ExpenseUI : displayFilteredExpenses()
+end
+
+@enduml
